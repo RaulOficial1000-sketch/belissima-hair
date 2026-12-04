@@ -1,0 +1,25 @@
+{
+	frankenphp
+	order php_server before file_server
+}
+
+:{$PORT:80} {
+	root * /app/site
+
+	# Nunca servir código, config, SQL, docs ou arquivos ocultos
+	@blocked {
+		path /src/* /database/* /scripts/* /tests/* /logs/* /_backup_original/*
+		path /.* /Caddyfile /Dockerfile* /*.md /*.sql /*.log /.dockerignore
+	}
+	respond @blocked 404
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	php_server
+}
