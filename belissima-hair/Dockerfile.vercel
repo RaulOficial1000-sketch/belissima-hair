@@ -1,0 +1,12 @@
+# PHP na Vercel via contêiner (FrankenPHP). Veja README.md > Deploy.
+FROM dunglas/frankenphp:1-php8.4-alpine
+
+RUN install-php-extensions pdo_mysql \
+ && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+WORKDIR /app/site
+COPY . /app/site
+COPY Caddyfile /etc/caddy/Caddyfile
+
+ENV PORT=80
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
